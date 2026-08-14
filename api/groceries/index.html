@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Groceries - Household App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #172033;
+        }
+
+        .topbar {
+            min-height: 72px;
+            background: #3779e6;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .top-actions a,
+        .top-actions button {
+            color: #ffffff;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,.8);
+            border-radius: 8px;
+            padding: 9px 15px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 20px 42px;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            font-size: 21px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #526074;
+            font-size: 16px;
+        }
+
+        .active-list-badge {
+            background: #ecfdf3;
+            border: 1px solid #abefc6;
+            color: #067647;
+            border-radius: 999px;
+            padding: 8px 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 22px rgba(28, 39, 60, 0.07);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.2fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #344054;
+        }
+
+        input,
+        select {
+            width: 100%;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            padding: 10px 11px;
+            font-size: 15px;
+            background: #ffffff;
+        }
+
+        .button {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 15px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #3779e6;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .button:hover { background: #286ad7; }
+        .button.secondary { background: #111827; }
+        .button.warning { background: #b45309; }
+        .button.light {
+            background: #eef4ff;
+            color: #1849a9;
+            border: 1px solid #b2ccff;
+        }
+
+        .message {
+            display: none;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            padding: 13px 15px;
+            font-weight: 700;
+        }
+
+        .message.success {
+            display: block;
+            background: #ecfdf3;
+            border: 1px solid #abefc6;
+            color: #067647;
+        }
+
+        .message.error {
+            display: block;
+            background: #fef3f2;
+            border: 1px solid #fecdca;
+            color: #b42318;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #e4e7ec;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e4e7ec;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #344054;
+            font-size: 13px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-select {
+            min-width: 145px;
+            font-weight: 700;
+        }
+
+        .empty {
+            color: #667085;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .archived-list {
+            border: 1px solid #e4e7ec;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: center;
+            background: #ffffff;
+        }
+
+        .archived-title {
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .archived-meta {
+            color: #667085;
+            font-size: 13px;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 900px) {
+            .form-grid,
+            .filters {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .top-actions {
+                justify-content: space-between;
+            }
+
+            .page-title {
+                flex-direction: column;
+            }
+
+            .form-grid,
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .archived-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span>🛒</span>
+            <span>Groceries</span>
+        </div>
+
+        <div class="top-actions">
+            <a href="../../dashboard.html">Dashboard</a>
+            <button type="button" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="page-title">
+            <div>
+                <h1>Household Groceries</h1>
+                <p class="subtitle">
+                    Household members can add items, mark them as bought or not found, and close the list when shopping is finished.
+                </p>
+            </div>
+            <div id="activeListBadge" class="active-list-badge">Loading active list...</div>
+        </section>
+
+        <div id="message" class="message"></div>
+
+        <section class="card">
+            <h2>Add Item</h2>
+            <form id="itemForm" class="form-grid">
+                <div>
+                    <label for="itemName">Name *</label>
+                    <input id="itemName" type="text" placeholder="Milk, rice, apples..." required>
+                </div>
+
+                <div>
+                    <label for="quantity">Quantity</label>
+                    <input id="quantity" type="text" placeholder="2, 1 box">
+                </div>
+
+                <div>
+                    <label for="category">Category</label>
+                    <input id="category" type="text" placeholder="Food, cleaning">
+                </div>
+
+                <button class="button" type="submit">Add Item</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Active List Groceries</h2>
+
+            <div class="filters">
+                <div>
+                    <label for="personFilter">Person</label>
+                    <select id="personFilter">
+                        <option value="all">All household members</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="active">Active list</option>
+                        <option value="pending">Pending</option>
+                        <option value="bought">Bought</option>
+                        <option value="not_found">Not Found</option>
+                        <option value="all">All non-archived</option>
+                        <option value="archived">Archived items</option>
+                    </select>
+                </div>
+
+                <button class="button light" type="button" onclick="loadGroceries()">Refresh</button>
+                <button class="button warning" type="button" onclick="closeCurrentList()">Close List</button>
+            </div>
+
+            <div id="itemsContainer" style="margin-top: 18px;"></div>
+        </section>
+
+        <section class="card">
+            <div class="page-title" style="margin-bottom: 0;">
+                <div>
+                    <h2>Archived Grocery Lists</h2>
+                    <p class="subtitle">Closed grocery lists appear here. Click View to display the saved list.</p>
+                </div>
+                <button class="button secondary" type="button" onclick="loadArchivedLists()">List Archived</button>
+            </div>
+
+            <div id="archivedListsContainer" style="margin-top: 18px;"></div>
+            <div id="archivedItemsCard" class="hidden" style="margin-top: 18px;">
+                <h2 id="archivedItemsTitle">Archived List Details</h2>
+                <div id="archivedItemsContainer"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const apiBaseUrl = '/projects/household_app_api/api';
+
+        function getAuthToken() {
+            return localStorage.getItem('authToken')
+                || localStorage.getItem('householdToken')
+                || sessionStorage.getItem('authToken')
+                || sessionStorage.getItem('householdToken')
+                || '';
+        }
+
+        function getHouseholdId() {
+            const storedHouseholdId = localStorage.getItem('currentHouseholdId')
+                || sessionStorage.getItem('currentHouseholdId');
+
+            if (storedHouseholdId) {
+                return storedHouseholdId;
+            }
+
+            try {
+                const user = JSON.parse(localStorage.getItem('householdUser') || '{}');
+                if (user.primaryHouseholdId) {
+                    return String(user.primaryHouseholdId);
+                }
+            } catch (error) {}
+
+            return '';
+        }
+
+        function requireLogin() {
+            if (!getAuthToken()) {
+                window.location.href = '../../api/index.html';
+                return false;
+            }
+
+            return true;
+        }
+
+        function showMessage(type, text) {
+            const message = document.getElementById('message');
+            message.className = 'message ' + type;
+            message.textContent = text;
+
+            window.setTimeout(function () {
+                message.className = 'message';
+                message.textContent = '';
+            }, 5000);
+        }
+
+        async function apiRequest(path, options = {}) {
+            const headers = options.headers || {};
+            headers.Authorization = 'Bearer ' + getAuthToken();
+
+            if (!(options.body instanceof FormData)) {
+                headers['Content-Type'] = 'application/json';
+            }
+
+            const response = await fetch(apiBaseUrl + path, {
+                ...options,
+                headers
+            });
+
+            const data = await response.json().catch(function () {
+                return { success: false, message: 'Invalid server response.' };
+            });
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Request failed.');
+            }
+
+            return data.data || {};
+        }
+
+        function formatDate(value) {
+            if (!value) {
+                return '';
+            }
+
+            const date = new Date(String(value).replace(' ', 'T'));
+            if (Number.isNaN(date.getTime())) {
+                return String(value).substring(0, 10);
+            }
+
+            return date.toLocaleDateString();
+        }
+
+        function getActiveListTitle(list) {
+            const listDate = list && (list.openedAt || list.createdAt) ? formatDate(list.openedAt || list.createdAt) : formatDate(new Date());
+            return 'Active List Groceries - ' + listDate;
+        }
+
+        async function loadHouseholdUsers() {
+            const householdId = getHouseholdId();
+
+            try {
+                const data = await apiRequest('/users/household_users.php?householdId=' + encodeURIComponent(householdId), {
+                    method: 'GET'
+                });
+
+                const select = document.getElementById('personFilter');
+                const currentValue = select.value;
+                select.innerHTML = '<option value="all">All household members</option>';
+
+                (data.users || []).forEach(function (user) {
+                    const option = document.createElement('option');
+                    option.value = String(user.id);
+                    option.textContent = user.displayName || user.email;
+                    select.appendChild(option);
+                });
+
+                select.value = currentValue || 'all';
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        async function loadGroceries() {
+            if (!requireLogin()) {
+                return;
+            }
+
+            const householdId = getHouseholdId();
+
+            if (!householdId) {
+                showMessage('error', 'No household selected. Please log in again.');
+                return;
+            }
+
+            const query = new URLSearchParams({
+                householdId,
+                userId: document.getElementById('personFilter').value,
+                status: document.getElementById('statusFilter').value
+            });
+
+            try {
+                const data = await apiRequest('/groceries/list_items.php?' + query.toString(), {
+                    method: 'GET'
+                });
+
+                document.getElementById('activeListBadge').textContent = getActiveListTitle(data.list);
+                renderActiveItems(data.items || []);
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        function renderActiveItems(items) {
+            const container = document.getElementById('itemsContainer');
+
+            if (!items.length) {
+                container.innerHTML = '<div class="empty">No grocery items found.</div>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Quantity</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+
+            const tbody = table.querySelector('tbody');
+
+            items.forEach(function (item) {
+                const row = document.createElement('tr');
+
+                row.appendChild(makeTextCell(item.itemName || ''));
+                row.appendChild(makeTextCell(item.quantity || ''));
+                row.appendChild(makeTextCell(item.category || ''));
+
+                const statusCell = document.createElement('td');
+                const select = document.createElement('select');
+                select.className = 'status-select';
+                select.innerHTML = `
+                    <option value="pending">Pending</option>
+                    <option value="bought">Bought</option>
+                    <option value="not_found">Not Found</option>
+                    <option value="archived">Archived</option>
+                `;
+                select.value = item.status || 'pending';
+                select.addEventListener('change', function () {
+                    updateItemStatus(item.id, select.value);
+                });
+                statusCell.appendChild(select);
+                row.appendChild(statusCell);
+
+                tbody.appendChild(row);
+            });
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'table-wrap';
+            wrapper.appendChild(table);
+
+            container.innerHTML = '';
+            container.appendChild(wrapper);
+        }
+
+        function makeTextCell(value) {
+            const cell = document.createElement('td');
+            cell.textContent = value || '-';
+            return cell;
+        }
+
+        async function updateItemStatus(itemId, status) {
+            try {
+                await apiRequest('/groceries/mark_status.php', {
+                    method: 'POST',
+                    body: JSON.stringify({ itemId, status })
+                });
+
+                showMessage('success', 'Item status updated.');
+                loadGroceries();
+            } catch (error) {
+                showMessage('error', error.message);
+                loadGroceries();
+            }
+        }
+
+        async function closeCurrentList() {
+            if (!confirm('Close this grocery list? Bought items will stay archived in this list. Pending and not found items will move to the next active list.')) {
+                return;
+            }
+
+            try {
+                const data = await apiRequest('/groceries/close_list.php', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        householdId: getHouseholdId()
+                    })
+                });
+
+                showMessage('success', 'List closed. ' + data.carriedItemsCount + ' remaining item(s) moved to the new active list.');
+                loadGroceries();
+                loadArchivedLists();
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        async function loadArchivedLists() {
+            if (!requireLogin()) {
+                return;
+            }
+
+            try {
+                const householdId = getHouseholdId();
+                const query = new URLSearchParams({ householdId });
+                const data = await apiRequest('/groceries/list_archived_lists.php?' + query.toString(), {
+                    method: 'GET'
+                });
+
+                renderArchivedLists(data.lists || []);
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        function renderArchivedLists(lists) {
+            const container = document.getElementById('archivedListsContainer');
+
+            if (!lists.length) {
+                container.innerHTML = '<div class="empty">No archived grocery lists found.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+
+            lists.forEach(function (list) {
+                const row = document.createElement('div');
+                row.className = 'archived-list';
+
+                const details = document.createElement('div');
+                const title = document.createElement('div');
+                title.className = 'archived-title';
+                title.textContent = 'Groceries - ' + formatDate(list.closedAt || list.updatedAt || list.openedAt);
+
+                const meta = document.createElement('div');
+                meta.className = 'archived-meta';
+                meta.textContent = 'Items: ' + list.itemsCount
+                    + ' | Bought: ' + list.boughtCount
+                    + ' | Not Found: ' + list.notFoundCount
+                    + ' | Pending moved forward: ' + list.pendingCount;
+
+                details.appendChild(title);
+                details.appendChild(meta);
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'button light';
+                button.textContent = 'View';
+                button.addEventListener('click', function () {
+                    loadArchivedItems(list.id, title.textContent);
+                });
+
+                row.appendChild(details);
+                row.appendChild(button);
+                container.appendChild(row);
+            });
+        }
+
+        async function loadArchivedItems(listId, title) {
+            try {
+                const query = new URLSearchParams({
+                    householdId: getHouseholdId(),
+                    listId
+                });
+
+                const data = await apiRequest('/groceries/list_archived_items.php?' + query.toString(), {
+                    method: 'GET'
+                });
+
+                document.getElementById('archivedItemsTitle').textContent = title;
+                document.getElementById('archivedItemsCard').classList.remove('hidden');
+                renderArchivedItems(data.items || []);
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        function renderArchivedItems(items) {
+            const container = document.getElementById('archivedItemsContainer');
+
+            if (!items.length) {
+                container.innerHTML = '<div class="empty">This archived list has no items.</div>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Quantity</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+
+            const tbody = table.querySelector('tbody');
+
+            items.forEach(function (item) {
+                const row = document.createElement('tr');
+                row.appendChild(makeTextCell(item.itemName || ''));
+                row.appendChild(makeTextCell(item.quantity || ''));
+                row.appendChild(makeTextCell(item.category || ''));
+                row.appendChild(makeTextCell(formatStatus(item.status)));
+                tbody.appendChild(row);
+            });
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'table-wrap';
+            wrapper.appendChild(table);
+
+            container.innerHTML = '';
+            container.appendChild(wrapper);
+        }
+
+        function formatStatus(status) {
+            if (status === 'not_found') {
+                return 'Not Found';
+            }
+
+            return String(status || '').charAt(0).toUpperCase() + String(status || '').slice(1);
+        }
+
+        async function logoutUser() {
+            const token = getAuthToken();
+
+            try {
+                if (token) {
+                    await fetch(apiBaseUrl + '/auth/logout.php', {
+                        method: 'POST',
+                        headers: { Authorization: 'Bearer ' + token }
+                    });
+                }
+            } catch (error) {}
+
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('householdToken');
+            localStorage.removeItem('householdUser');
+            localStorage.removeItem('householdHouseholds');
+            localStorage.removeItem('currentHouseholdId');
+            sessionStorage.clear();
+
+            window.location.href = '../../api/index.html';
+        }
+
+        document.getElementById('itemForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            try {
+                await apiRequest('/groceries/create_item.php', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        householdId: getHouseholdId(),
+                        itemName: document.getElementById('itemName').value.trim(),
+                        quantity: document.getElementById('quantity').value.trim(),
+                        unit: '',
+                        category: document.getElementById('category').value.trim(),
+                        notes: ''
+                    })
+                });
+
+                event.target.reset();
+                showMessage('success', 'Grocery item added.');
+                loadGroceries();
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        });
+
+        document.getElementById('personFilter').addEventListener('change', loadGroceries);
+        document.getElementById('statusFilter').addEventListener('change', loadGroceries);
+
+        if (requireLogin()) {
+            loadHouseholdUsers().then(function () {
+                loadGroceries();
+                loadArchivedLists();
+            });
+        }
+    </script>
+</body>
+</html>

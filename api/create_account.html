@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Household App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .account-card {
+            width: 100%;
+            max-width: 680px;
+            background: #ffffff;
+            padding: 36px 40px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            margin: 0 0 8px;
+            font-size: 38px;
+            color: #1f2937;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin: 0 0 28px;
+            color: #6b7280;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            height: 58px;
+            border: 1px solid #cfd6df;
+            border-radius: 10px;
+            padding: 0 18px;
+            font-size: 20px;
+            background: #ffffff;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 58px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            font-size: 22px;
+            line-height: 1;
+            padding: 6px;
+        }
+
+        .password-toggle:focus {
+            outline: 2px solid #3b82f6;
+            border-radius: 8px;
+        }
+
+        .primary-button {
+            width: 100%;
+            height: 62px;
+            border: 0;
+            border-radius: 10px;
+            background: #3b82f6;
+            color: #ffffff;
+            font-size: 22px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .primary-button:hover {
+            background: #2563eb;
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            margin-top: 24px;
+            font-size: 19px;
+        }
+
+        .links a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            display: none;
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 9px;
+            font-size: 16px;
+            white-space: pre-wrap;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+    <main class="account-card">
+        <h1>Create Account</h1>
+        <p class="subtitle">Create your family dashboard login</p>
+
+        <form id="createAccountForm">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" autocomplete="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="householdName">Household name</label>
+                <input id="householdName" name="householdName" type="text" autocomplete="organization" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input id="password" name="password" type="password" autocomplete="new-password" required>
+                    <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" title="Show password">👁️</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm password</label>
+                <div class="password-wrapper">
+                    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required>
+                    <button class="password-toggle" type="button" data-password-toggle="confirmPassword" aria-label="Show confirm password" title="Show confirm password">👁️</button>
+                </div>
+            </div>
+
+            <button class="primary-button" type="submit">Create account</button>
+            <div id="message" class="message"></div>
+        </form>
+
+        <div class="links">
+            <a href="/projects/household_app_api/api/index.html">Back to login</a>
+            <a href="/projects/household_app_api/api/forgot_password.html">Forgot password?</a>
+        </div>
+    </main>
+
+    <script>
+        function setupPasswordToggles() {
+            document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const inputId = button.getAttribute('data-password-toggle');
+                    const input = document.getElementById(inputId);
+
+                    if (!input) {
+                        return;
+                    }
+
+                    const isHidden = input.type === 'password';
+                    input.type = isHidden ? 'text' : 'password';
+                    button.textContent = isHidden ? '🙈' : '👁️';
+
+                    const label = inputId === 'confirmPassword' ? 'confirm password' : 'password';
+                    button.setAttribute('aria-label', isHidden ? 'Hide ' + label : 'Show ' + label);
+                    button.setAttribute('title', isHidden ? 'Hide ' + label : 'Show ' + label);
+                });
+            });
+        }
+
+        function showMessage(type, text) {
+            const message = document.getElementById('message');
+            message.className = 'message ' + type;
+            message.textContent = text;
+        }
+
+        document.getElementById('createAccountForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showMessage('error', 'Passwords do not match.');
+                return;
+            }
+
+            const payload = {
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                householdName: document.getElementById('householdName').value.trim(),
+                password: password,
+                confirmPassword: confirmPassword
+            };
+
+            try {
+                const response = await fetch('/projects/household_app_api/api/auth/register.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    let details = data.details ? '\n\nDetails: ' + data.details : '';
+                    showMessage('error', (data.message || 'Server error while creating account.') + details);
+                    return;
+                }
+
+                showMessage('success', 'Account created. Redirecting to login...');
+                setTimeout(function () {
+                    window.location.href = '/projects/household_app_api/api/index.html';
+                }, 900);
+            } catch (error) {
+                showMessage('error', 'Server error while creating account.');
+            }
+        });
+
+        setupPasswordToggles();
+    </script>
+</body>
+</html>

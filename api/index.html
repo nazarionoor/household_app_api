@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Household App - Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            padding: 42px 40px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 64px;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 0 0 18px;
+            font-size: 36px;
+            color: #1f2937;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin: 0 0 32px;
+            color: #6b7280;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            height: 56px;
+            border: 1px solid #cfd6df;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-size: 18px;
+            background: #eef4ff;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            background: #ffffff;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 56px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            font-size: 22px;
+            line-height: 1;
+            padding: 6px;
+        }
+
+        .password-toggle:focus {
+            outline: 2px solid #3b82f6;
+            border-radius: 8px;
+        }
+
+        .primary-button {
+            width: 100%;
+            height: 56px;
+            border: 0;
+            border-radius: 10px;
+            background: #3b82f6;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .primary-button:hover {
+            background: #2563eb;
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            margin-top: 22px;
+            font-size: 17px;
+        }
+
+        .links a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            display: none;
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 9px;
+            font-size: 16px;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <div class="logo">🏠</div>
+        <h1>Household App</h1>
+        <p class="subtitle">Login to manage your family dashboard</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                    <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" title="Show password">👁️</button>
+                </div>
+            </div>
+
+            <button class="primary-button" type="submit">Login</button>
+            <div id="message" class="message"></div>
+        </form>
+
+        <div class="links">
+            <a href="/projects/household_app_api/api/forgot_password.html">Forgot password?</a>
+            <a href="/projects/household_app_api/api/create_account.html">Create account</a>
+        </div>
+    </main>
+
+    <script>
+        function setupPasswordToggles() {
+            document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const inputId = button.getAttribute('data-password-toggle');
+                    const input = document.getElementById(inputId);
+
+                    if (!input) {
+                        return;
+                    }
+
+                    const isHidden = input.type === 'password';
+                    input.type = isHidden ? 'text' : 'password';
+                    button.textContent = isHidden ? '🙈' : '👁️';
+                    button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+                    button.setAttribute('title', isHidden ? 'Hide password' : 'Show password');
+                });
+            });
+        }
+
+        function showMessage(type, text) {
+            const message = document.getElementById('message');
+            message.className = 'message ' + type;
+            message.textContent = text;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const payload = {
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('/projects/household_app_api/api/auth/login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    showMessage('error', data.message || 'Invalid login details.');
+                    return;
+                }
+
+                const responseData = data.data || {};
+                const households = Array.isArray(responseData.households) ? responseData.households : [];
+                const user = responseData.user || {};
+                const currentHouseholdId = user.primaryHouseholdId || (households[0] ? households[0].id : '');
+
+                localStorage.setItem('authToken', responseData.token || '');
+                localStorage.setItem('householdToken', responseData.token || '');
+                localStorage.setItem('householdUser', JSON.stringify(user));
+                localStorage.setItem('householdHouseholds', JSON.stringify(households));
+
+                if (currentHouseholdId) {
+                    localStorage.setItem('currentHouseholdId', String(currentHouseholdId));
+                }
+
+                showMessage('success', 'Login successful. Redirecting...');
+                window.location.href = '/projects/household_app_api/dashboard.html';
+            } catch (error) {
+                showMessage('error', 'Server error while logging in.');
+            }
+        });
+
+        setupPasswordToggles();
+    </script>
+</body>
+</html>

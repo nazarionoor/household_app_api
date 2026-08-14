@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Household App - Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #172033;
+        }
+
+        .topbar {
+            height: 90px;
+            background: #3779e6;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logout-btn {
+            background: #3779e6;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 7px;
+            padding: 12px 24px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #286ad7;
+        }
+
+        .dashboard-wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 36px 24px;
+        }
+
+        h1 {
+            margin: 0 0 22px;
+            font-size: 29px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            font-size: 18px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(150px, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .module-card {
+            min-height: 132px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 10px 22px rgba(28, 39, 60, 0.07);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #111827;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .module-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 34px rgba(28, 39, 60, 0.1);
+        }
+
+        .module-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .household-members-card {
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 10px 22px rgba(28, 39, 60, 0.07);
+            padding: 20px 22px;
+            margin-top: 0;
+        }
+
+        .household-members-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .household-members-card h2 {
+            margin: 0 0 6px;
+            font-size: 21px;
+        }
+
+        .household-members-card p {
+            margin: 0;
+            color: #526074;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .invite-form {
+            display: grid;
+            grid-template-columns: minmax(260px, 1fr) 140px 190px;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #344054;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 40px;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            padding: 0 11px;
+            font-size: 15px;
+            background: #ffffff;
+        }
+
+        .invite-btn {
+            height: 40px;
+            background: #3779e6;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .invite-btn:hover {
+            background: #286ad7;
+        }
+
+        .invite-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .invite-result {
+            display: none;
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #ecfdf3;
+            border: 1px solid #abefc6;
+        }
+
+        .invite-result.is-error {
+            background: #fef3f2;
+            border-color: #fecdca;
+        }
+
+        .invite-link-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .invite-link-row input {
+            flex: 1;
+            height: 42px;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 15px;
+        }
+
+        .copy-btn {
+            height: 42px;
+            border: none;
+            border-radius: 8px;
+            background: #111827;
+            color: #ffffff;
+            padding: 0 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1100px) {
+            .module-grid {
+                grid-template-columns: repeat(3, minmax(150px, 1fr));
+            }
+
+            .invite-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .module-grid {
+                grid-template-columns: repeat(2, minmax(140px, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .module-card {
+                min-height: 118px;
+            }
+
+            .invite-link-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span>🏠</span>
+            <span>Household App</span>
+        </div>
+
+        <button class="logout-btn" type="button" onclick="logoutUser()">Logout</button>
+    </header>
+
+    <main class="dashboard-wrapper">
+        <h1>Family Dashboard</h1>
+        <p class="subtitle">Select a module to continue.</p>
+
+        <section class="module-grid" aria-label="Dashboard modules">
+            <a class="module-card" href="api/calendar/index.html">
+                <span class="module-icon">🗓️</span>
+                <span>Calendar</span>
+            </a>
+
+            <a class="module-card" href="api/expenses/index.html">
+                <span class="module-icon">💰</span>
+                <span>Expenses</span>
+            </a>
+
+            <a class="module-card" href="api/gallery/index.html">
+                <span class="module-icon">🖼️</span>
+                <span>Gallery</span>
+            </a>
+
+            <a class="module-card" href="api/groceries/index.html">
+                <span class="module-icon">🛒</span>
+                <span>Groceries</span>
+            </a>
+
+            <a class="module-card" href="api/subscriptions/index.html">
+                <span class="module-icon">🔁</span>
+                <span>Subscriptions</span>
+            </a>
+        </section>
+
+        <!-- SEND INVITATION LINK IS PLACED HERE ON THE DASHBOARD -->
+        <section class="household-members-card" aria-label="Household members invitation">
+            <div class="household-members-header">
+                <div>
+                    <h2>Household / Members</h2>
+                    <p>Send an invitation link to a family member, roommate, or anyone sharing this household with you.</p>
+                </div>
+            </div>
+
+            <form id="inviteForm" class="invite-form">
+                <div class="form-group">
+                    <label for="invitedEmail">Email address</label>
+                    <input
+                        id="invitedEmail"
+                        name="invitedEmail"
+                        type="email"
+                        placeholder="name@example.com"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="inviteRole">Role</label>
+                    <select id="inviteRole" name="inviteRole">
+                        <option value="member" selected>Member</option>
+                        <option value="admin">Admin</option>
+                        
+                    </select>
+                </div>
+
+                <button id="inviteButton" class="invite-btn" type="submit">
+                    Send Invitation Link
+                </button>
+            </form>
+
+            <div id="inviteResult" class="invite-result">
+                <strong id="inviteMessage"></strong>
+
+                <div id="inviteLinkRow" class="invite-link-row" style="display: none;">
+                    <input id="inviteLink" type="text" readonly>
+                    <button class="copy-btn" type="button" onclick="copyInviteLink()">Copy</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const inviteForm = document.getElementById('inviteForm');
+        const inviteButton = document.getElementById('inviteButton');
+        const inviteResult = document.getElementById('inviteResult');
+        const inviteMessage = document.getElementById('inviteMessage');
+        const inviteLinkRow = document.getElementById('inviteLinkRow');
+        const inviteLink = document.getElementById('inviteLink');
+
+        // Adjust these keys if your login code stores them with different names.
+        function getAuthToken() {
+            return localStorage.getItem('authToken') || localStorage.getItem('householdToken') || sessionStorage.getItem('authToken') || sessionStorage.getItem('householdToken') || '';
+        }
+
+        function getCurrentHouseholdId() {
+            return localStorage.getItem('currentHouseholdId') || sessionStorage.getItem('currentHouseholdId') || '1';
+        }
+
+        if (!getAuthToken()) {
+            window.location.href = '/projects/household_app_api/api/index.html';
+        }
+
+        function showInviteResult(message, link, isError) {
+            inviteResult.style.display = 'block';
+            inviteResult.classList.toggle('is-error', Boolean(isError));
+            inviteMessage.textContent = message;
+
+            if (link) {
+                inviteLinkRow.style.display = 'flex';
+                inviteLink.value = link;
+            } else {
+                inviteLinkRow.style.display = 'none';
+                inviteLink.value = '';
+            }
+        }
+
+        inviteForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const authToken = getAuthToken();
+            const householdId = getCurrentHouseholdId();
+            const invitedEmail = document.getElementById('invitedEmail').value.trim();
+            const inviteRole = document.getElementById('inviteRole').value;
+
+            if (!householdId) {
+                showInviteResult('No household is selected. Please select a household first.', '', true);
+                return;
+            }
+
+            inviteButton.disabled = true;
+            inviteButton.textContent = 'Creating...';
+
+            try {
+                const response = await fetch('/projects/household_app_api/api/households/invitations/create.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': authToken ? 'Bearer ' + authToken : ''
+                    },
+                    body: JSON.stringify({
+                        householdId: Number(householdId),
+                        invitedEmail: invitedEmail || null,
+                        role: inviteRole
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Could not create invitation link.');
+                }
+
+                showInviteResult('Invitation link created successfully.', result.data.inviteLink || result.data.invitationUrl || '', false);
+            } catch (error) {
+                showInviteResult(error.message, '', true);
+            } finally {
+                inviteButton.disabled = false;
+                inviteButton.textContent = 'Send Invitation Link';
+            }
+        });
+
+        function copyInviteLink() {
+            inviteLink.select();
+            inviteLink.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(inviteLink.value);
+        }
+
+        async function logoutUser() {
+            const authToken = getAuthToken();
+
+            try {
+                if (authToken) {
+                    await fetch('/projects/household_app_api/api/auth/logout.php', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + authToken
+                        }
+                    });
+                }
+            } catch (error) {
+                // Continue with local logout even if the server logout request fails.
+            }
+
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('householdToken');
+            localStorage.removeItem('householdUser');
+            localStorage.removeItem('householdHouseholds');
+            localStorage.removeItem('currentHouseholdId');
+            sessionStorage.removeItem('authToken');
+            sessionStorage.removeItem('householdToken');
+            sessionStorage.removeItem('householdUser');
+            sessionStorage.removeItem('householdHouseholds');
+            sessionStorage.removeItem('currentHouseholdId');
+
+            window.location.href = '/projects/household_app_api/api/index.html';
+        }
+    </script>
+</body>
+</html>

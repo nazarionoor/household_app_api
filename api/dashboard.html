@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Household App - Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      margin-top: 6px;
+      color: #6b7280;
+      font-size: 17px;
+    }
+    .logout {
+      border: 0;
+      background: #ef4444;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      display: block;
+      text-decoration: none;
+      color: #1f2937;
+      background: #fff;
+      border-radius: 18px;
+      padding: 28px 20px;
+      min-height: 160px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
+      transition: transform .15s ease, box-shadow .15s ease;
+      text-align: center;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12);
+    }
+    .icon {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .card-text {
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="header">
+      <div>
+        <h1>🏠 Household Dashboard</h1>
+        <div class="subtitle">Manage your family calendar, expenses, files, groceries and subscriptions.</div>
+      </div>
+      <button class="logout" id="logoutButton">Logout</button>
+    </section>
+
+    <section class="grid">
+      <a class="card" href="calendar/index.html">
+        <span class="icon">📅</span>
+        <div class="card-title">Calendar</div>
+        <div class="card-text">Family appointments by color.</div>
+      </a>
+
+      <a class="card" href="expenses/index.html">
+        <span class="icon">💳</span>
+        <div class="card-title">Expenses</div>
+        <div class="card-text">Track expenses and receipts.</div>
+      </a>
+
+      <a class="card" href="gallery/index.html">
+        <span class="icon">🖼️</span>
+        <div class="card-title">Gallery</div>
+        <div class="card-text">Photos and documents by folder.</div>
+      </a>
+
+      <a class="card" href="groceries/index.html">
+        <span class="icon">🛒</span>
+        <div class="card-title">Groceries</div>
+        <div class="card-text">Pending and completed shopping lists.</div>
+      </a>
+
+      <a class="card" href="subscriptions/index.html">
+        <span class="icon">🔁</span>
+        <div class="card-title">Subscriptions</div>
+        <div class="card-text">Recurring bills and renewals.</div>
+      </a>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('logoutButton').addEventListener('click', async function () {
+      const authToken = localStorage.getItem('authToken') || localStorage.getItem('householdToken') || sessionStorage.getItem('authToken') || sessionStorage.getItem('householdToken') || '';
+
+      try {
+        if (authToken) {
+          await fetch('/projects/household_app_api/api/auth/logout.php', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + authToken }
+          });
+        }
+      } catch (error) {
+        // Continue with local logout even if the server request fails.
+      }
+
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('householdToken');
+      localStorage.removeItem('householdUser');
+      localStorage.removeItem('householdHouseholds');
+      localStorage.removeItem('currentHouseholdId');
+      sessionStorage.removeItem('authToken');
+      sessionStorage.removeItem('householdToken');
+      sessionStorage.removeItem('householdUser');
+      sessionStorage.removeItem('householdHouseholds');
+      sessionStorage.removeItem('currentHouseholdId');
+      window.location.href = '/projects/household_app_api/api/index.html';
+    });
+  </script>
+</body>
+</html>

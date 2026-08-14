@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Subscriptions - Household App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #172033;
+        }
+
+        .topbar {
+            height: 76px;
+            background: #3779e6;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .top-actions a,
+        .top-actions button {
+            color: #ffffff;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,.8);
+            border-radius: 8px;
+            padding: 9px 15px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .page {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 28px 20px 42px;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #526074;
+            font-size: 16px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 22px rgba(28, 39, 60, 0.07);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(160px, 1fr));
+            gap: 14px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #344054;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            padding: 10px 11px;
+            font-size: 15px;
+            background: #ffffff;
+        }
+
+        textarea {
+            min-height: 42px;
+            resize: vertical;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 42px;
+        }
+
+        .checkbox-row input {
+            width: auto;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .btn-primary { background: #3779e6; color: #ffffff; }
+        .btn-secondary { background: #e5e7eb; color: #111827; }
+        .btn-danger { background: #dc2626; color: #ffffff; }
+        .btn-warning { background: #f59e0b; color: #111827; }
+        .btn-small { padding: 8px 10px; font-size: 13px; }
+
+        .filters {
+            display: grid;
+            grid-template-columns: minmax(180px, 260px) minmax(160px, 220px) 120px;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .message {
+            display: none;
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .message.success {
+            display: block;
+            background: #ecfdf3;
+            color: #166534;
+            border: 1px solid #abefc6;
+        }
+
+        .message.error {
+            display: block;
+            background: #fef3f2;
+            color: #991b1b;
+            border: 1px solid #fecdca;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 980px;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eaecf0;
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+
+        th {
+            color: #475467;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            background: #f9fafb;
+        }
+
+        .name-cell strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .name-cell a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .status-pill {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-archived {
+            background: #f3f4f6;
+            color: #475467;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            color: #667085;
+            padding: 18px 0 0;
+        }
+
+        @media (max-width: 980px) {
+            .form-grid {
+                grid-template-columns: repeat(2, minmax(160px, 1fr));
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .topbar {
+                height: auto;
+                padding: 16px;
+                align-items: flex-start;
+                gap: 12px;
+                flex-direction: column;
+            }
+
+            .page-title {
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: span 1;
+            }
+
+            .button-row {
+                justify-content: stretch;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span>🔁</span>
+            <span>Subscriptions</span>
+        </div>
+
+        <div class="top-actions">
+            <a href="../../dashboard.html">Dashboard</a>
+            <button type="button" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <main class="page">
+        <div class="page-title">
+            <div>
+                <h1>Subscriptions</h1>
+                <p class="subtitle">Add, list, archive, or delete household subscriptions by person or for everyone.</p>
+            </div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <section class="card" aria-label="Add subscription">
+            <h2 id="formTitle">Add Subscription</h2>
+
+            <form id="subscriptionForm">
+                <input type="hidden" id="subscriptionId">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Name *</label>
+                        <input id="name" type="text" maxlength="150" placeholder="Netflix, Gym, iCloud" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="link">Link</label>
+                        <input id="link" type="url" placeholder="https://example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subscriptionDate">Date of subscription *</label>
+                        <input id="subscriptionDate" type="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expirationDate">Date of expiration</label>
+                        <input id="expirationDate" type="date">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentAmount">Payment amount *</label>
+                        <input id="paymentAmount" type="number" min="0" step="0.01" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currency">Currency</label>
+                        <input id="currency" type="text" maxlength="3" value="EUR">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="renewalInterval">Payment interval *</label>
+                        <select id="renewalInterval" required>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <input id="category" type="text" maxlength="100" placeholder="Streaming, utilities, school">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment method</label>
+                        <input id="paymentMethod" type="text" maxlength="100" placeholder="Visa, PayPal, bank">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reminderDays">Reminder days before expiry</label>
+                        <input id="reminderDays" type="number" min="0" max="365" value="7">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Auto renew</label>
+                        <div class="checkbox-row">
+                            <input id="autoRenew" type="checkbox" checked>
+                            <span>Subscription renews automatically</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" placeholder="Optional notes"></textarea>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn btn-secondary" type="button" onclick="resetForm()">Clear</button>
+                    <button id="saveButton" class="btn btn-primary" type="submit">Save Subscription</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card" aria-label="Subscription filters">
+            <h2>List Subscriptions</h2>
+
+            <div class="filters">
+                <div class="form-group">
+                    <label for="personFilter">Person</label>
+                    <select id="personFilter">
+                        <option value="all">All people</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="active" selected>Active</option>
+                        <option value="archived">Archived</option>
+                        <option value="all">All</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" type="button" onclick="loadSubscriptions()">Refresh</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table aria-label="Subscriptions table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Person</th>
+                            <th>Amount</th>
+                            <th>Interval</th>
+                            <th>Subscription</th>
+                            <th>Expiration</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subscriptionsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display:none;">No subscriptions found.</div>
+        </section>
+    </main>
+
+    <script>
+        const message = document.getElementById('message');
+        const form = document.getElementById('subscriptionForm');
+        const tableBody = document.getElementById('subscriptionsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const personFilter = document.getElementById('personFilter');
+        const statusFilter = document.getElementById('statusFilter');
+        let currentSubscriptions = [];
+
+        function getAuthToken() {
+            return localStorage.getItem('authToken') || localStorage.getItem('householdToken') || sessionStorage.getItem('authToken') || sessionStorage.getItem('householdToken') || '';
+        }
+
+        function getCurrentHouseholdId() {
+            return localStorage.getItem('currentHouseholdId') || sessionStorage.getItem('currentHouseholdId') || '';
+        }
+
+        function getCurrentUser() {
+            try {
+                return JSON.parse(localStorage.getItem('householdUser') || sessionStorage.getItem('householdUser') || '{}');
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function showMessage(type, text) {
+            message.className = 'message ' + type;
+            message.textContent = text;
+        }
+
+        function clearMessage() {
+            message.className = 'message';
+            message.textContent = '';
+        }
+
+        function requireLogin() {
+            if (!getAuthToken()) {
+                window.location.href = '/projects/household_app_api/api/index.html';
+            }
+        }
+
+        function authHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + getAuthToken()
+            };
+        }
+
+        function getFormPayload() {
+            return {
+                householdId: Number(getCurrentHouseholdId()),
+                subscriptionId: document.getElementById('subscriptionId').value ? Number(document.getElementById('subscriptionId').value) : undefined,
+                name: document.getElementById('name').value.trim(),
+                link: document.getElementById('link').value.trim() || null,
+                subscriptionDate: document.getElementById('subscriptionDate').value,
+                expirationDate: document.getElementById('expirationDate').value || null,
+                paymentAmount: Number(document.getElementById('paymentAmount').value),
+                currency: document.getElementById('currency').value.trim().toUpperCase() || 'EUR',
+                renewalInterval: document.getElementById('renewalInterval').value,
+                category: document.getElementById('category').value.trim() || null,
+                paymentMethod: document.getElementById('paymentMethod').value.trim() || null,
+                reminderDays: Number(document.getElementById('reminderDays').value || 0),
+                autoRenew: document.getElementById('autoRenew').checked ? 1 : 0,
+                notes: document.getElementById('notes').value.trim() || null
+            };
+        }
+
+        function resetForm() {
+            form.reset();
+            document.getElementById('subscriptionId').value = '';
+            document.getElementById('currency').value = 'EUR';
+            document.getElementById('renewalInterval').value = 'monthly';
+            document.getElementById('reminderDays').value = '7';
+            document.getElementById('autoRenew').checked = true;
+            document.getElementById('formTitle').textContent = 'Add Subscription';
+            document.getElementById('saveButton').textContent = 'Save Subscription';
+            clearMessage();
+        }
+
+        async function parseApiResponse(response) {
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Request failed.');
+            }
+
+            return result;
+        }
+
+        async function loadHouseholdUsers() {
+            const householdId = getCurrentHouseholdId();
+
+            if (!householdId) {
+                showMessage('error', 'No household selected. Please log in again.');
+                return;
+            }
+
+            const response = await fetch('/projects/household_app_api/api/users/household_users.php?householdId=' + encodeURIComponent(householdId), {
+                headers: {
+                    'Authorization': 'Bearer ' + getAuthToken()
+                }
+            });
+
+            const result = await parseApiResponse(response);
+            const users = result.data.users || [];
+            const currentUser = getCurrentUser();
+
+            personFilter.innerHTML = '<option value="all">All people</option>';
+
+            users.forEach(function (user) {
+                const option = document.createElement('option');
+                option.value = String(user.id);
+                option.textContent = user.displayName || user.email || ('User #' + user.id);
+
+                if (currentUser.id && Number(currentUser.id) === Number(user.id)) {
+                    option.textContent += ' (me)';
+                }
+
+                personFilter.appendChild(option);
+            });
+        }
+
+        async function loadSubscriptions() {
+            const householdId = getCurrentHouseholdId();
+
+            if (!householdId) {
+                showMessage('error', 'No household selected. Please log in again.');
+                return;
+            }
+
+            const params = new URLSearchParams({
+                householdId: householdId,
+                status: statusFilter.value,
+                userId: personFilter.value
+            });
+
+            const response = await fetch('/projects/household_app_api/api/subscriptions/list_subscriptions.php?' + params.toString(), {
+                headers: {
+                    'Authorization': 'Bearer ' + getAuthToken()
+                }
+            });
+
+            const result = await parseApiResponse(response);
+            currentSubscriptions = result.data.subscriptions || [];
+            renderSubscriptions();
+        }
+
+        function renderSubscriptions() {
+            tableBody.innerHTML = '';
+            emptyState.style.display = currentSubscriptions.length ? 'none' : 'block';
+
+            currentSubscriptions.forEach(function (subscription) {
+                const row = document.createElement('tr');
+                const linkHtml = subscription.link
+                    ? '<a href="' + escapeHtml(subscription.link) + '" target="_blank" rel="noopener noreferrer">Open link</a>'
+                    : '';
+
+                row.innerHTML = `
+                    <td class="name-cell">
+                        <strong>${escapeHtml(subscription.name)}</strong>
+                        ${linkHtml}
+                    </td>
+                    <td>${escapeHtml(subscription.createdByName || 'Unknown')}</td>
+                    <td>${formatMoney(subscription.paymentAmount, subscription.currency)}</td>
+                    <td>${escapeHtml(subscription.renewalInterval)}</td>
+                    <td>${escapeHtml(subscription.subscriptionDate || '')}</td>
+                    <td>${escapeHtml(subscription.expirationDate || '-')}</td>
+                    <td>${escapeHtml(subscription.category || '-')}</td>
+                    <td>
+                        <span class="status-pill ${subscription.isActive ? 'status-active' : 'status-archived'}">
+                            ${subscription.isActive ? 'Active' : 'Archived'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="btn btn-secondary btn-small" type="button" onclick="editSubscription(${subscription.id})">Edit</button>
+                            ${subscription.isActive ? `<button class="btn btn-warning btn-small" type="button" onclick="archiveSubscription(${subscription.id})">Archive</button>` : ''}
+                            <button class="btn btn-danger btn-small" type="button" onclick="deleteSubscription(${subscription.id})">Delete</button>
+                        </div>
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        function editSubscription(subscriptionId) {
+            const subscription = currentSubscriptions.find(function (item) {
+                return Number(item.id) === Number(subscriptionId);
+            });
+
+            if (!subscription) {
+                return;
+            }
+
+            document.getElementById('subscriptionId').value = subscription.id;
+            document.getElementById('name').value = subscription.name || '';
+            document.getElementById('link').value = subscription.link || '';
+            document.getElementById('subscriptionDate').value = subscription.subscriptionDate || '';
+            document.getElementById('expirationDate').value = subscription.expirationDate || '';
+            document.getElementById('paymentAmount').value = subscription.paymentAmount || 0;
+            document.getElementById('currency').value = subscription.currency || 'EUR';
+            document.getElementById('renewalInterval').value = subscription.renewalInterval || 'monthly';
+            document.getElementById('category').value = subscription.category || '';
+            document.getElementById('paymentMethod').value = subscription.paymentMethod || '';
+            document.getElementById('reminderDays').value = subscription.reminderDays || 0;
+            document.getElementById('autoRenew').checked = Number(subscription.autoRenew) === 1;
+            document.getElementById('notes').value = subscription.notes || '';
+
+            document.getElementById('formTitle').textContent = 'Edit Subscription';
+            document.getElementById('saveButton').textContent = 'Update Subscription';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function archiveSubscription(subscriptionId) {
+            if (!confirm('Archive this subscription? It will move out of the active list.')) {
+                return;
+            }
+
+            const response = await fetch('/projects/household_app_api/api/subscriptions/archive_subscription.php', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({ subscriptionId: subscriptionId })
+            });
+
+            const result = await parseApiResponse(response);
+            showMessage('success', result.message);
+            await loadSubscriptions();
+        }
+
+        async function deleteSubscription(subscriptionId) {
+            if (!confirm('Delete this subscription permanently? This cannot be undone.')) {
+                return;
+            }
+
+            const response = await fetch('/projects/household_app_api/api/subscriptions/delete_subscription.php', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({ subscriptionId: subscriptionId })
+            });
+
+            const result = await parseApiResponse(response);
+            showMessage('success', result.message);
+            await loadSubscriptions();
+        }
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            clearMessage();
+
+            try {
+                const payload = getFormPayload();
+                const isUpdate = Boolean(payload.subscriptionId);
+                const url = isUpdate
+                    ? '/projects/household_app_api/api/subscriptions/update_subscription.php'
+                    : '/projects/household_app_api/api/subscriptions/create_subscription.php';
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await parseApiResponse(response);
+                showMessage('success', result.message);
+                resetForm();
+                await loadSubscriptions();
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        });
+
+        personFilter.addEventListener('change', loadSubscriptions);
+        statusFilter.addEventListener('change', loadSubscriptions);
+
+        function formatMoney(amount, currency) {
+            const numericAmount = Number(amount || 0);
+
+            try {
+                return new Intl.NumberFormat(undefined, {
+                    style: 'currency',
+                    currency: currency || 'EUR'
+                }).format(numericAmount);
+            } catch (error) {
+                return numericAmount.toFixed(2) + ' ' + (currency || 'EUR');
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        async function logoutUser() {
+            const authToken = getAuthToken();
+
+            try {
+                if (authToken) {
+                    await fetch('/projects/household_app_api/api/auth/logout.php', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + authToken
+                        }
+                    });
+                }
+            } catch (error) {
+                // Continue local logout if the server logout fails.
+            }
+
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('householdToken');
+            localStorage.removeItem('householdUser');
+            localStorage.removeItem('householdHouseholds');
+            localStorage.removeItem('currentHouseholdId');
+            sessionStorage.clear();
+
+            window.location.href = '/projects/household_app_api/api/index.html';
+        }
+
+        async function initPage() {
+            requireLogin();
+
+            try {
+                await loadHouseholdUsers();
+                await loadSubscriptions();
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        initPage();
+    </script>
+</body>
+</html>
